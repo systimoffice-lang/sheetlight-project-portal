@@ -133,7 +133,7 @@ function Index() {
         className="fade-up mt-8 text-center text-xs text-muted-foreground"
         style={{ animationDelay: "240ms" }}
       >
-        البيانات تُقرأ مباشرة من السجل عند كل استعلام
+        جميع البينانات والمعلومات تحت الحمايه المطلقه من قبل مجموعه المركز
       </footer>
     </main>
   );
