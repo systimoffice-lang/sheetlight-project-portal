@@ -1,23 +1,276 @@
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  AlertTriangle,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Search,
+  SearchX,
+  ShieldCheck,
+  User,
+  Users,
+  WifiOff,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { lookupByPhone } from "@/lib/lookup.functions";
+import {
+  NOT_FOUND_MESSAGE,
+  SUCCESS_MESSAGE,
+  WHATSAPP_DISPLAY_NUMBER,
+  buildWhatsAppUrl,
+  toLatinDigits,
+  type LookupResult,
+  type Person,
+} from "@/lib/sheet";
+
+const TITLE = "حركة العصائب - مجموعة المركز";
+const SUBTITLE = "بوابة الاستعلام الإلكتروني وتدقيق البيانات";
+const DESCRIPTION = "استعلم برقم هاتفك عن حالة بياناتك ومعرفة النقوصات إن وجدت.";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: `${TITLE} | ${SUBTITLE}` },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: `${SUBTITLE}. ${DESCRIPTION}` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [phone, setPhone] = useState("");
+  const lookup = useServerFn(lookupByPhone);
+  const query = useMutation({
+    mutationFn: (value: string) => lookup({ data: { phone: value } }),
+  });
+  const hasDigits = /\d/.test(phone);
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!hasDigits || query.isPending) return;
+    query.mutate(phone);
+  }
+
+  const result: LookupResult | null = query.isError
+    ? { status: "unavailable" }
+    : (query.data ?? null);
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center px-4 py-10 sm:py-16">
+      <header className="fade-up flex flex-col items-center text-center">
+        <div className="glass-panel rounded-full px-5 py-2.5 sm:px-8 sm:py-3">
+          <h1 className="text-gold-gradient font-display text-xl leading-relaxed font-extrabold sm:text-3xl">
+            {TITLE}
+          </h1>
+        </div>
+        <p className="mt-4 text-sm font-semibold tracking-wide text-gold-soft sm:text-lg">
+          {SUBTITLE}
+        </p>
+      </header>
+
+      <section
+        className="glass-panel fade-up mt-8 w-full rounded-3xl p-5 sm:mt-10 sm:p-9"
+        style={{ animationDelay: "120ms" }}
+      >
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <label htmlFor="phone" className="text-center text-base font-semibold sm:text-lg">
+            أدخل رقم هاتفك للاستعلام
+          </label>
+          <div className="search-field flex items-center gap-3 rounded-2xl px-4 py-1 sm:px-5">
+            <Phone className="size-6 shrink-0 text-gold" aria-hidden="true" />
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel"
+              dir="ltr"
+              maxLength={20}
+              placeholder="07XX XXX XXXX"
+              value={phone}
+              onChange={(e) => setPhone(toLatinDigits(e.target.value).replace(/[^\d\s+]/g, ""))}
+              className="h-14 min-w-0 flex-1 bg-transparent text-center text-xl font-semibold tracking-[0.18em] text-foreground outline-hidden placeholder:tracking-widest placeholder:text-muted-foreground/60 sm:h-16 sm:text-2xl"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={!hasDigits || query.isPending}
+            className="bg-gold-gradient shimmer flex h-14 items-center justify-center gap-2.5 rounded-2xl text-lg font-extrabold text-primary-foreground shadow-[var(--shadow-gold)] transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-16 sm:text-xl"
+          >
+            {query.isPending ? (
+              <>
+                <Loader2 className="size-6 animate-spin" aria-hidden="true" />
+                جارٍ جلب البيانات...
+              </>
+            ) : (
+              <>
+                <Search className="size-6" aria-hidden="true" />
+                استعلام
+              </>
+            )}
+          </button>
+        </form>
+
+        <div aria-live="polite" className="empty:hidden">
+          {result && !query.isPending ? (
+            <div key={query.submittedAt} className="mt-7">
+              <Result result={result} />
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <footer
+        className="fade-up mt-8 text-center text-xs text-muted-foreground"
+        style={{ animationDelay: "240ms" }}
+      >
+        البيانات تُقرأ مباشرة من السجل عند كل استعلام
+      </footer>
+    </main>
+  );
+}
+
+function Result({ result }: { result: LookupResult }) {
+  if (result.status === "not_found") {
+    return (
+      <Notice icon={SearchX} tone="warning">
+        {NOT_FOUND_MESSAGE}
+      </Notice>
+    );
+  }
+  if (result.status === "unavailable") {
+    return (
+      <Notice icon={WifiOff} tone="warning">
+        تعذر الاتصال بقاعدة البيانات حالياً، يرجى المحاولة مرة أخرى بعد قليل.
+      </Notice>
+    );
+  }
+  return <PersonCard person={result.person} />;
+}
+
+function Notice({
+  icon: Icon,
+  tone,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: "warning";
+  children: ReactNode;
+}) {
   return (
     <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+      data-tone={tone}
+      className="glow-warning fade-up flex flex-col items-center gap-3 rounded-2xl p-6 text-center"
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      <Icon className="size-10 text-warning" aria-hidden="true" />
+      <p className="text-base leading-loose sm:text-lg">{children}</p>
+    </div>
+  );
+}
+
+function PersonCard({ person }: { person: Person }) {
+  const complete = person.deficiencies === "";
+  const tiles: { label: string; value: string; icon: LucideIcon; wide?: boolean; ltr?: boolean }[] =
+    [
+      { label: "الاسم الرباعي واللقب", value: person.name, icon: User, wide: true },
+      { label: "اسم الأم الثلاثي", value: person.motherName, icon: Users },
+      { label: "السكن", value: person.address, icon: MapPin },
+      { label: "رقم الهاتف", value: person.phone, icon: Phone, wide: true, ltr: true },
+    ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {tiles.map((tile, i) => (
+          <div
+            key={tile.label}
+            className={`glass-tile fade-up flex items-center gap-4 rounded-2xl p-4 ${tile.wide ? "sm:col-span-2" : ""}`}
+            style={{ animationDelay: `${i * 90}ms` }}
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
+              <tile.icon className="size-6" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
+              <p
+                dir={tile.ltr ? "ltr" : undefined}
+                className={`mt-1 text-base font-semibold break-words sm:text-lg ${tile.ltr ? "text-right tracking-widest" : ""}`}
+              >
+                {tile.value || "—"}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {complete ? (
+        <div
+          data-testid="status-complete"
+          className="glow-emerald flex flex-col items-center gap-4 rounded-2xl p-6 text-center"
+          style={{ animationDelay: "380ms" }}
+        >
+          <svg viewBox="0 0 56 56" className="size-16 text-emerald" fill="none" aria-hidden="true">
+            <circle
+              className="check-circle"
+              cx="28"
+              cy="28"
+              r="25"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
+            <path
+              className="check-mark"
+              d="M17 29l8 8 15-17"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <p className="flex items-center gap-2 text-lg font-extrabold text-emerald sm:text-xl">
+            <ShieldCheck className="size-5" aria-hidden="true" />
+            البيانات مكتملة
+          </p>
+          <p className="text-base leading-loose sm:text-lg">{SUCCESS_MESSAGE}</p>
+        </div>
+      ) : (
+        <div
+          data-testid="status-deficient"
+          className="glow-warning fade-up flex flex-col items-center gap-4 rounded-2xl p-6 text-center"
+          style={{ animationDelay: "380ms" }}
+        >
+          <AlertTriangle className="size-12 text-warning" aria-hidden="true" />
+          <p className="text-base leading-loose sm:text-lg">
+            تحية طيبة عزيزي <strong className="font-extrabold text-gold">{person.name}</strong>،
+            يرجى العلم بأن لديكم نقص في البيانات والمتمثل بـ: ({" "}
+            <strong className="font-extrabold text-warning">{person.deficiencies}</strong> ). يرجى
+            مراسلة الرقم{" "}
+            <span dir="ltr" className="font-bold tracking-wider text-gold">
+              {WHATSAPP_DISPLAY_NUMBER}
+            </span>{" "}
+            على تطبيق واتساب وإرسال النقص المطلوب لإكمال ملفكم.
+          </p>
+          <a
+            href={buildWhatsAppUrl(person)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shimmer flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-whatsapp px-5 py-3 text-base font-extrabold text-whatsapp-foreground transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] sm:w-auto sm:text-lg"
+          >
+            <MessageCircle className="size-6 shrink-0" aria-hidden="true" />
+            إرسال النقص عبر واتساب الآن
+          </a>
+        </div>
+      )}
     </div>
   );
 }

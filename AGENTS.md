@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- The sheet is read only inside the `lookupByPhone` server function, which returns just the matching row. Why: the full list of personal data must never reach the browser.
+- Sheet parsing, phone matching and message text live in `src/lib/sheet.ts` (pure, tested in `src/test/sheet.test.ts`). Why: one place for the lookup rules.
+- UI is Arabic, RTL (`<html lang="ar" dir="rtl">`); phone numbers render `dir="ltr"` with Latin digits.
