@@ -1,33 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import {
-  GOOGLE_SHEET_CSV_URL,
-  findPersonByPhone,
-  parseCsv,
-  type LookupResult,
-} from "./sheet";
-
-async function fetchSheetCsv(): Promise<string> {
-  // Timestamp + no-store so every lookup reads the latest published sheet.
-  const url = `${GOOGLE_SHEET_CSV_URL}${GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
-  const headers = { "Cache-Control": "no-cache", Pragma: "no-cache" };
-  let response: Response;
-  try {
-    response = await fetch(url, { cache: "no-store", headers });
-  } catch {
-    // Some runtimes reject the cache option; the timestamp still bypasses caching.
-    response = await fetch(url, { headers });
-  }
-  if (!response.ok) throw new Error(`Sheet request failed [${response.status}]`);
-  return response.text();
-}
+import { fetchSheetRows, getService } from "./portal.server";
+import { findPersonByPhone, type LookupResult } from "./sheet";
 
 export const lookupByPhone = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ phone: z.string().trim().min(1).max(40) }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        serviceId: z.string().trim().min(1).max(80),
+        phone: z.string().trim().min(1).max(40),
+      })
+      .parse(d),
+  )
   .handler(async ({ data }): Promise<LookupResult> => {
     try {
-      const rows = parseCsv(await fetchSheetCsv());
-      const person = findPersonByPhone(rows, data.phone);
+      const service = await getService(data.serviceId);
+      if (!service || !service.enabled || service.kind !== "inquiry" || !service.sheetUrl) {
+        return { status: "unavailable" };
+      }
+      const person = findPersonByPhone(await fetchSheetRows(service.sheetUrl), data.phone);
       return person ? { status: "found", person } : { status: "not_found" };
     } catch (error) {
       console.error("Sheet lookup failed", error);

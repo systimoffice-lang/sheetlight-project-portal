@@ -1,276 +1,122 @@
-import { useMutation } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import {
-  AlertTriangle,
-  Loader2,
-  MapPin,
-  MessageCircle,
-  Phone,
-  Search,
-  SearchX,
-  ShieldCheck,
-  User,
-  Users,
-  WifiOff,
-  type LucideIcon,
-} from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, FileSearch, HeartHandshake, Inbox } from "lucide-react";
 
-import { lookupByPhone } from "@/lib/lookup.functions";
-import {
-  NOT_FOUND_MESSAGE,
-  SUCCESS_MESSAGE,
-  WHATSAPP_DISPLAY_NUMBER,
-  buildWhatsAppUrl,
-  toLatinDigits,
-  type LookupResult,
-  type Person,
-} from "@/lib/sheet";
+import { Notice, PORTAL_SUBTITLE, PORTAL_TITLE, PortalShell } from "@/components/portal";
+import type { PublicService } from "@/lib/services.functions";
+import { servicesQuery } from "@/lib/services.queries";
 
-const TITLE = "حركة العصائب - مجموعة المركز";
-const SUBTITLE = "بوابة الاستعلام الإلكتروني وتدقيق البيانات";
-const DESCRIPTION = "استعلم برقم هاتفك عن حالة بياناتك ومعرفة النقوصات إن وجدت.";
+const DESCRIPTION =
+  "البوابة الإلكترونية الرسمية: الاستعلام عن المعاملات والطلبات برقم الهاتف، واستمارة المحبين للمنتسبين.";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(servicesQuery),
   head: () => ({
     meta: [
-      { title: `${TITLE} | ${SUBTITLE}` },
+      { title: `${PORTAL_TITLE} | الخدمات الإلكترونية` },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: `${SUBTITLE}. ${DESCRIPTION}` },
+      { property: "og:title", content: PORTAL_TITLE },
+      { property: "og:description", content: `${PORTAL_SUBTITLE}. ${DESCRIPTION}` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,
+  errorComponent: () => (
+    <PortalShell home>
+      <Notice icon={Inbox}>تعذر تحميل الخدمات حالياً، يرجى المحاولة مرة أخرى بعد قليل.</Notice>
+    </PortalShell>
+  ),
+  notFoundComponent: () => (
+    <PortalShell home>
+      <Notice icon={Inbox}>الصفحة غير موجودة.</Notice>
+    </PortalShell>
+  ),
 });
 
 function Index() {
-  const [phone, setPhone] = useState("");
-  const lookup = useServerFn(lookupByPhone);
-  const query = useMutation({
-    mutationFn: (value: string) => lookup({ data: { phone: value } }),
-  });
-  const hasDigits = /\d/.test(phone);
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!hasDigits || query.isPending) return;
-    query.mutate(phone);
-  }
-
-  const result: LookupResult | null = query.isError
-    ? { status: "unavailable" }
-    : (query.data ?? null);
+  const { data: services } = useSuspenseQuery(servicesQuery);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center px-4 py-10 sm:py-16">
-      <header className="fade-up flex flex-col items-center text-center">
-        <div className="glass-panel rounded-full px-5 py-2.5 sm:px-8 sm:py-3">
-          <h1 className="text-gold-gradient font-display text-xl leading-relaxed font-extrabold sm:text-3xl">
-            {TITLE}
-          </h1>
-        </div>
-        <p className="mt-4 text-sm font-semibold tracking-wide text-gold-soft sm:text-lg">
-          {SUBTITLE}
-        </p>
-      </header>
-
+    <PortalShell home>
       <section
-        className="glass-panel fade-up mt-8 w-full rounded-3xl p-5 sm:mt-10 sm:p-9"
-        style={{ animationDelay: "120ms" }}
+        className="glass-panel fade-up rounded-3xl p-6 text-center sm:p-9"
+        style={{ animationDelay: "100ms" }}
       >
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <label htmlFor="phone" className="text-center text-base font-semibold sm:text-lg">
-            أدخل رقم هاتفك للاستعلام
-          </label>
-          <div className="search-field flex items-center gap-3 rounded-2xl px-4 py-1 sm:px-5">
-            <Phone className="size-6 shrink-0 text-gold" aria-hidden="true" />
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel"
-              dir="ltr"
-              maxLength={20}
-              placeholder="07XX XXX XXXX"
-              value={phone}
-              onChange={(e) => setPhone(toLatinDigits(e.target.value).replace(/[^\d\s+]/g, ""))}
-              className="h-14 min-w-0 flex-1 bg-transparent text-center text-xl font-semibold tracking-[0.18em] text-foreground outline-hidden placeholder:tracking-widest placeholder:text-muted-foreground/60 sm:h-16 sm:text-2xl"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={!hasDigits || query.isPending}
-            className="bg-gold-gradient shimmer flex h-14 items-center justify-center gap-2.5 rounded-2xl text-lg font-extrabold text-primary-foreground shadow-[var(--shadow-gold)] transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:h-16 sm:text-xl"
-          >
-            {query.isPending ? (
-              <>
-                <Loader2 className="size-6 animate-spin" aria-hidden="true" />
-                جارٍ جلب البيانات...
-              </>
-            ) : (
-              <>
-                <Search className="size-6" aria-hidden="true" />
-                استعلام
-              </>
-            )}
-          </button>
-        </form>
-
-        <div aria-live="polite" className="empty:hidden">
-          {result && !query.isPending ? (
-            <div key={query.submittedAt} className="mt-7">
-              <Result result={result} />
-            </div>
-          ) : null}
-        </div>
+        <h2 className="text-xl font-extrabold sm:text-3xl">
+          مرحباً بكم في البوابة الإلكترونية الرسمية
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-loose text-muted-foreground sm:text-base">
+          نضع بين أيديكم خدماتنا الإلكترونية لمتابعة معاملاتكم وطلباتكم بسهولة وخصوصية تامة. اختر
+          الخدمة المطلوبة من القائمة أدناه.
+        </p>
       </section>
 
-      <footer
-        className="fade-up mt-8 text-center text-xs text-muted-foreground"
-        style={{ animationDelay: "240ms" }}
-      >
-        جميع البيانات والمعلومات تحت الحمايه المطلقه من قبل مجموعه المركز
-      </footer>
-    </main>
-  );
-}
+      <section className="mt-9" aria-labelledby="services-title">
+        <div className="fade-up flex items-center gap-4" style={{ animationDelay: "160ms" }}>
+          <span className="h-px flex-1 bg-gold/30" />
+          <h2 id="services-title" className="text-gold-gradient text-lg font-extrabold sm:text-2xl">
+            الخدمات الإلكترونية
+          </h2>
+          <span className="h-px flex-1 bg-gold/30" />
+        </div>
 
-function Result({ result }: { result: LookupResult }) {
-  if (result.status === "not_found") {
-    return (
-      <Notice icon={SearchX} tone="warning">
-        {NOT_FOUND_MESSAGE}
-      </Notice>
-    );
-  }
-  if (result.status === "unavailable") {
-    return (
-      <Notice icon={WifiOff} tone="warning">
-        تعذر الاتصال بقاعدة البيانات حالياً، يرجى المحاولة مرة أخرى بعد قليل.
-      </Notice>
-    );
-  }
-  return <PersonCard person={result.person} />;
-}
-
-function Notice({
-  icon: Icon,
-  tone,
-  children,
-}: {
-  icon: LucideIcon;
-  tone: "warning";
-  children: ReactNode;
-}) {
-  return (
-    <div
-      data-tone={tone}
-      className="glow-warning fade-up flex flex-col items-center gap-3 rounded-2xl p-6 text-center"
-    >
-      <Icon className="size-10 text-warning" aria-hidden="true" />
-      <p className="text-base leading-loose sm:text-lg">{children}</p>
-    </div>
-  );
-}
-
-function PersonCard({ person }: { person: Person }) {
-  const complete = person.deficiencies === "";
-  const tiles: { label: string; value: string; icon: LucideIcon; wide?: boolean; ltr?: boolean }[] =
-    [
-      { label: "الاسم الرباعي واللقب", value: person.name, icon: User, wide: true },
-      { label: "اسم الأم الثلاثي", value: person.motherName, icon: Users },
-      { label: "السكن", value: person.address, icon: MapPin },
-      { label: "رقم الهاتف", value: person.phone, icon: Phone, wide: true, ltr: true },
-    ];
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {tiles.map((tile, i) => (
-          <div
-            key={tile.label}
-            className={`glass-tile fade-up flex items-center gap-4 rounded-2xl p-4 ${tile.wide ? "sm:col-span-2" : ""}`}
-            style={{ animationDelay: `${i * 90}ms` }}
-          >
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
-              <tile.icon className="size-6" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs text-muted-foreground sm:text-sm">{tile.label}</p>
-              <p
-                dir={tile.ltr ? "ltr" : undefined}
-                className={`mt-1 text-base font-semibold break-words sm:text-lg ${tile.ltr ? "text-right tracking-widest" : ""}`}
-              >
-                {tile.value || "—"}
-              </p>
-            </div>
+        {services.length === 0 ? (
+          <div className="mt-6">
+            <Notice icon={Inbox}>لا توجد خدمات متاحة حالياً.</Notice>
           </div>
-        ))}
-      </div>
+        ) : (
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {services.map((service, i) => (
+              <li
+                key={service.id}
+                className="fade-up"
+                style={{ animationDelay: `${220 + i * 90}ms` }}
+              >
+                <ServiceCard service={service} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </PortalShell>
+  );
+}
 
-      {complete ? (
-        <div
-          data-testid="status-complete"
-          className="glow-emerald flex flex-col items-center gap-4 rounded-2xl p-6 text-center"
-          style={{ animationDelay: "380ms" }}
-        >
-          <svg viewBox="0 0 56 56" className="size-16 text-emerald" fill="none" aria-hidden="true">
-            <circle
-              className="check-circle"
-              cx="28"
-              cy="28"
-              r="25"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path
-              className="check-mark"
-              d="M17 29l8 8 15-17"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          <p className="flex items-center gap-2 text-lg font-extrabold text-emerald sm:text-xl">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-            البيانات مكتملة
+function ServiceCard({ service }: { service: PublicService }) {
+  const Icon = service.kind === "lovers" ? HeartHandshake : FileSearch;
+  const className =
+    "glass-panel group flex h-full flex-col gap-4 rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1";
+  const content = (
+    <>
+      <span className="flex size-14 items-center justify-center rounded-2xl bg-gold/15 text-gold">
+        <Icon className="size-7" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-lg font-extrabold break-words sm:text-xl">{service.title}</h3>
+        {service.description ? (
+          <p className="mt-2 text-sm leading-loose break-words text-muted-foreground">
+            {service.description}
           </p>
-          <p className="text-base leading-loose sm:text-lg">{SUCCESS_MESSAGE}</p>
-        </div>
-      ) : (
-        <div
-          data-testid="status-deficient"
-          className="glow-warning fade-up flex flex-col items-center gap-4 rounded-2xl p-6 text-center"
-          style={{ animationDelay: "380ms" }}
-        >
-          <AlertTriangle className="size-12 text-warning" aria-hidden="true" />
-          <p className="text-base leading-loose sm:text-lg">
-            تحية طيبة عزيزي <strong className="font-extrabold text-gold">{person.name}</strong>،
-            يرجى العلم بأن لديكم نقص في البيانات والمتمثل بـ: ({" "}
-            <strong className="font-extrabold text-warning">{person.deficiencies}</strong> ). يرجى
-            مراسلة الرقم{" "}
-            <span dir="ltr" className="font-bold tracking-wider text-gold">
-              {WHATSAPP_DISPLAY_NUMBER}
-            </span>{" "}
-            على تطبيق واتساب وإرسال النقص المطلوب لإكمال ملفكم.
-          </p>
-          <a
-            href={buildWhatsAppUrl(person)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shimmer flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-whatsapp px-5 py-3 text-base font-extrabold text-whatsapp-foreground transition-transform duration-200 hover:scale-[1.01] active:scale-[0.99] sm:w-auto sm:text-lg"
-          >
-            <MessageCircle className="size-6 shrink-0" aria-hidden="true" />
-            إرسال النقص عبر واتساب الآن
-          </a>
-        </div>
-      )}
-    </div>
+        ) : null}
+      </div>
+      <span className="flex items-center gap-2 text-sm font-bold text-gold">
+        الدخول إلى الخدمة
+        <ArrowLeft
+          className="size-4 transition-transform duration-300 group-hover:-translate-x-1"
+          aria-hidden="true"
+        />
+      </span>
+    </>
+  );
+
+  return service.kind === "lovers" ? (
+    <Link to="/lovers" className={className}>
+      {content}
+    </Link>
+  ) : (
+    <Link to="/inquiry/$serviceId" params={{ serviceId: service.id }} className={className}>
+      {content}
+    </Link>
   );
 }

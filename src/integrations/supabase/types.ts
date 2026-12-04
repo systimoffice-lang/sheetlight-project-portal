@@ -14,7 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      services: {
+        Row: {
+          builtin: boolean
+          created_at: string
+          description: string
+          enabled: boolean
+          id: string
+          kind: string
+          sheet_url: string
+          sort_order: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          builtin?: boolean
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          id?: string
+          kind: string
+          sheet_url?: string
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          builtin?: boolean
+          created_at?: string
+          description?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          sheet_url?: string
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

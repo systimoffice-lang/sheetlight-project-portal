@@ -1,7 +1,3 @@
-// ضع هنا رابط نشر جدول Google Sheets بصيغة CSV (ملف ← مشاركة ← النشر على الويب ← CSV)
-export const GOOGLE_SHEET_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxiAtHcv54dnfa3YLQZnUpqoJgYFo0vvyT1MycrZQe24WG19kIOk3hTLYTCdt0s2TVFlukWKkXXumL/pub?output=csv";
-
 export const WHATSAPP_DISPLAY_NUMBER = "07811845667";
 export const WHATSAPP_INTL_NUMBER = "9647811845667";
 
@@ -103,4 +99,36 @@ export function findPersonByPhone(rows: string[][], phone: string): Person | nul
 export function buildWhatsAppUrl(person: Pick<Person, "name" | "deficiencies">): string {
   const text = `السلام عليكم، أنا ${person.name}، أرسل لكم النقص المطلوب وهو: ${person.deficiencies}`;
   return `https://wa.me/${WHATSAPP_INTL_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+/** Only Google Sheets links are accepted as a data source. */
+export function isGoogleSheetUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return (
+      url.protocol === "https:" &&
+      url.hostname === "docs.google.com" &&
+      url.pathname.startsWith("/spreadsheets/")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * CSV addresses to try for a sheet link, best first. A shared sheet link is read through its
+ * plain export, because the "gviz" CSV drops cells whose type differs from the rest of the column.
+ */
+export function sheetCsvCandidates(link: string): string[] {
+  const url = link.trim();
+  const shared = /\/spreadsheets\/d\/(?!e\/)([\w-]+)/.exec(url);
+  if (!shared) return [url];
+  const gid = /[?&#]gid=(\d+)/.exec(url);
+  const exportUrl = `https://docs.google.com/spreadsheets/d/${shared[1] ?? ""}/export?format=csv${gid ? `&gid=${gid[1] ?? "0"}` : ""}`;
+  return /csv/i.test(url) ? [exportUrl, url] : [exportUrl];
+}
+
+/** Index of the header row: the first of the top rows with a cell containing the keyword. */
+export function findHeaderRow(rows: string[][], keyword: string): number {
+  return rows.slice(0, 10).findIndex((row) => row.some((cell) => cell.includes(keyword)));
 }

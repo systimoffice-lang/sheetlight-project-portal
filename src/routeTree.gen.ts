@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as LoversRouteImport } from './routes/lovers'
+import { Route as InquiryServiceIdRouteImport } from './routes/inquiry.$serviceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoversRoute = LoversRouteImport.update({
+  id: '/lovers',
+  path: '/lovers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InquiryServiceIdRoute = InquiryServiceIdRouteImport.update({
+  id: '/inquiry/$serviceId',
+  path: '/inquiry/$serviceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/lovers': typeof LoversRoute
+  '/inquiry/$serviceId': typeof InquiryServiceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/lovers': typeof LoversRoute
+  '/inquiry/$serviceId': typeof InquiryServiceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/lovers': typeof LoversRoute
+  '/inquiry/$serviceId': typeof InquiryServiceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/admin' | '/lovers' | '/inquiry/$serviceId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/admin' | '/lovers' | '/inquiry/$serviceId'
+  id: '__root__' | '/' | '/admin' | '/lovers' | '/inquiry/$serviceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  LoversRoute: typeof LoversRoute
+  InquiryServiceIdRoute: typeof InquiryServiceIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovers': {
+      id: '/lovers'
+      path: '/lovers'
+      fullPath: '/lovers'
+      preLoaderRoute: typeof LoversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inquiry/$serviceId': {
+      id: '/inquiry/$serviceId'
+      path: '/inquiry/$serviceId'
+      fullPath: '/inquiry/$serviceId'
+      preLoaderRoute: typeof InquiryServiceIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  LoversRoute: LoversRoute,
+  InquiryServiceIdRoute: InquiryServiceIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
