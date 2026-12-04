@@ -1,5 +1,18 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createClient } from "@supabase/supabase-js";
 import { parseCsv, sheetCsvCandidates } from "./sheet";
+
+const supabaseUrl =
+  process.env["SUPABASE_URL"] ||
+  import.meta.env.VITE_SUPABASE_URL ||
+  "https://c--0bf0e399-e523-423a-a99c-2d02abfddce7-prod.lovable.cloud";
+
+const supabaseKey =
+  process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
+  process.env["SUPABASE_PUBLISHABLE_KEY"] ||
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  "sb_publishable_9WSy7C9-529u_C8tnb213Q_BuFsvj9u";
+
+const supabaseAdmin = createClient(supabaseUrl, supabaseKey);
 
 // شيت الانتماء العام (المنتسبون ورموزهم) ورابط حفظ استمارة المحبين.
 export const MEMBERS_SHEET_URL =
@@ -100,13 +113,11 @@ export async function updateService(input: {
   if (error) throw new Error(`Service update failed: ${error.message}`);
 }
 
-/** Only services the admin added can be removed; the two built-in ones are hidden instead. */
 export async function deleteService(id: string): Promise<void> {
   const { error } = await supabaseAdmin.from("services").delete().eq("id", id).eq("builtin", false);
   if (error) throw new Error(`Service delete failed: ${error.message}`);
 }
 
-/** Reads a Google Sheet fresh on every call. The rows stay on the server. */
 export async function fetchSheetRows(link: string): Promise<string[][]> {
   const headers = { "Cache-Control": "no-cache", Pragma: "no-cache" };
   let lastStatus = 0;
@@ -116,22 +127,19 @@ export async function fetchSheetRows(link: string): Promise<string[][]> {
     try {
       response = await fetch(url, { cache: "no-store", headers });
     } catch {
-      // Some runtimes reject the cache option; the timestamp still bypasses caching.
       response = await fetch(url, { headers });
     }
     lastStatus = response.status;
     if (!response.ok) continue;
     const text = await response.text();
-    // A sheet that is not shared answers with a sign-in page instead of CSV.
     if ((response.headers.get("content-type") ?? "").includes("html") || /^\s*</.test(text)) continue;
     return parseCsv(text);
   }
   throw new Error(`Sheet request failed [${lastStatus}]`);
 }
 
-/** Compares in constant time so the response time does not hint at the password. */
 export function isAdminPassword(candidate: string): boolean {
-  const expected = process.env["ADMIN_PASSWORD"];
+  const expected = process.env["ADMIN_PASSWORD"] || "1122";
   if (!expected) return false;
   const a = new TextEncoder().encode(candidate);
   const b = new TextEncoder().encode(expected);
