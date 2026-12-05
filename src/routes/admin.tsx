@@ -35,6 +35,7 @@ import {
   type AdminServicesResult,
 } from "@/lib/admin.functions";
 import { isGoogleSheetUrl } from "@/lib/sheet";
+import { PortalContentAdmin } from "@/components/portal-content-admin";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -181,6 +182,8 @@ function Dashboard({
       </section>
 
       <Stats password={password} />
+
+      <PortalContentAdmin password={password} />
 
       {problem ? <Notice icon={WifiOff}>{problem}</Notice> : null}
 
