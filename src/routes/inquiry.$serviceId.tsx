@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
   AlertTriangle,
+  Info,
   Loader2,
   MapPin,
   MessageCircle,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { Notice, PORTAL_TITLE, PortalShell } from "@/components/portal";
+import { Notice, PORTAL_TITLE, PortalShell, StatusBadge } from "@/components/portal";
 import { lookupByPhone } from "@/lib/lookup.functions";
 import { serviceQuery } from "@/lib/services.queries";
 import {
@@ -98,10 +99,24 @@ function InquiryPage() {
             {service.description}
           </p>
         ) : null}
+        {service?.details ? (
+          <div className="glass-tile mt-6 flex gap-3 rounded-2xl p-4 hover:translate-y-0 sm:p-5">
+            <Info className="mt-1 size-5 shrink-0 text-gold" aria-hidden="true" />
+            <div className="min-w-0">
+              <h3 className="text-sm font-extrabold text-gold-soft sm:text-base">عن هذه الخدمة</h3>
+              <p className="mt-1.5 text-sm leading-loose break-words whitespace-pre-line sm:text-base">
+                {service.details}
+              </p>
+            </div>
+          </div>
+        ) : null}
         <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
           <label htmlFor="phone" className="text-center text-base font-semibold sm:text-lg">
             أدخل رقم هاتفك للاستعلام
           </label>
+          <p className="-mt-2 text-center text-xs leading-relaxed text-muted-foreground sm:text-sm">
+            اكتب رقم الهاتف المسجَّل لدى الإدارة، مع الصفر في أوله أو بدونه.
+          </p>
           <div className="search-field flex items-center gap-3 rounded-2xl px-4 py-1 sm:px-5">
             <Phone className="size-6 shrink-0 text-gold" aria-hidden="true" />
             <input
@@ -164,7 +179,18 @@ function Result({ result }: { result: LookupResult }) {
       </Notice>
     );
   }
-  return <PersonCard person={result.person} />;
+  return (
+    <div className="flex flex-col gap-8">
+      {result.people.length > 1 ? (
+        <p className="text-center text-sm font-bold text-gold-soft">
+          عدد السجلات المطابقة لهذا الرقم: {result.people.length}
+        </p>
+      ) : null}
+      {result.people.map((person, i) => (
+        <PersonCard key={`${i}-${person.name}`} person={person} />
+      ))}
+    </div>
+  );
 }
 
 function PersonCard({ person }: { person: Person }) {
@@ -179,6 +205,10 @@ function PersonCard({ person }: { person: Person }) {
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/25 pb-3">
+        <h3 className="text-base font-extrabold text-gold sm:text-lg">نتيجة الاستعلام</h3>
+        <StatusBadge status={complete ? "done" : "deficient"} />
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {tiles.map((tile, i) => (
           <div

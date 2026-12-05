@@ -8,7 +8,13 @@ import {
   nextSerial,
   type Individual,
 } from "./lovers";
-import { LOVERS_SCRIPT_URL, MEMBERS_SHEET_URL, fetchSheetRows, getService } from "./portal.server";
+import {
+  LOVERS_SCRIPT_URL,
+  MEMBERS_SHEET_URL,
+  fetchSheetRows,
+  getService,
+  listReviews,
+} from "./portal.server";
 
 const credentials = {
   phone: z.string().trim().min(1).max(40),
@@ -37,7 +43,8 @@ async function signIn(phone: string, code: string) {
   let listAvailable = false;
   if (service.sheetUrl) {
     try {
-      individuals = listIndividuals(await fetchSheetRows(service.sheetUrl), member.name);
+      const [rows, reviews] = await Promise.all([fetchSheetRows(service.sheetUrl), listReviews()]);
+      individuals = listIndividuals(rows, member.name, reviews);
       listAvailable = true;
     } catch (error) {
       console.error("Lovers sheet read failed", error);
@@ -99,7 +106,8 @@ export const addIndividual = createServerFn({ method: "POST" })
       if (session.status !== "ok") return session;
       const seq = await sendToSheet(buildSubmission(session.name, data.individual));
       const serial = seq ?? nextSerial(session.individuals.length, data.knownCount);
-      return { status: "saved", individual: { serial, ...data.individual } };
+      return { status: "saved", individual: { serial, ...data.individual, status: "processing", statusNote: "" },
+      };
     } catch (error) {
       console.error("Saving individual failed", error);
       return { status: "failed" };

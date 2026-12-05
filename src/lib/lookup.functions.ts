@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fetchSheetRows, getService } from "./portal.server";
-import { findPersonByPhone, type LookupResult } from "./sheet";
+import { findPeopleByPhone, type LookupResult } from "./sheet";
 
 export const lookupByPhone = createServerFn({ method: "POST" })
   .inputValidator((d) =>
@@ -18,8 +18,8 @@ export const lookupByPhone = createServerFn({ method: "POST" })
       if (!service || !service.enabled || service.kind !== "inquiry" || !service.sheetUrl) {
         return { status: "unavailable" };
       }
-      const person = findPersonByPhone(await fetchSheetRows(service.sheetUrl), data.phone);
-      return person ? { status: "found", person } : { status: "not_found" };
+      const people = findPeopleByPhone(await fetchSheetRows(service.sheetUrl), data.phone);
+      return people.length > 0 ? { status: "found", people } : { status: "not_found" };
     } catch (error) {
       console.error("Sheet lookup failed", error);
       return { status: "unavailable" };

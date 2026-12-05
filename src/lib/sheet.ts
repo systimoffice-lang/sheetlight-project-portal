@@ -16,7 +16,7 @@ export type Person = {
 };
 
 export type LookupResult =
-  | { status: "found"; person: Person }
+  | { status: "found"; people: Person[] }
   | { status: "not_found" }
   | { status: "unavailable" };
 
@@ -78,22 +78,23 @@ export function parseCsv(text: string): string[][] {
 }
 
 /** Columns in order: ت، الاسم الرباعي واللقب، اسم الام الثلاثي، السكن، رقم الهاتف، النقوصات */
-export function findPersonByPhone(rows: string[][], phone: string): Person | null {
+export function findPeopleByPhone(rows: string[][], phone: string): Person[] {
   const target = normalizePhone(phone);
-  if (!target) return null;
-  for (const row of rows.slice(1)) {
-    const rowPhone = normalizePhone(row[4] ?? "");
-    if (rowPhone && rowPhone === target) {
-      return {
-        name: (row[1] ?? "").trim(),
-        motherName: (row[2] ?? "").trim(),
-        address: (row[3] ?? "").trim(),
-        phone: formatPhone(row[4] ?? ""),
-        deficiencies: (row[5] ?? "").trim(),
-      };
-    }
-  }
-  return null;
+  if (!target) return [];
+  return rows
+    .slice(1)
+    .filter((row) => normalizePhone(row[4] ?? "") === target)
+    .map((row) => ({
+      name: (row[1] ?? "").trim(),
+      motherName: (row[2] ?? "").trim(),
+      address: (row[3] ?? "").trim(),
+      phone: formatPhone(row[4] ?? ""),
+      deficiencies: (row[5] ?? "").trim(),
+    }));
+}
+
+export function findPersonByPhone(rows: string[][], phone: string): Person | null {
+  return findPeopleByPhone(rows, phone)[0] ?? null;
 }
 
 export function buildWhatsAppUrl(person: Pick<Person, "name" | "deficiencies">): string {

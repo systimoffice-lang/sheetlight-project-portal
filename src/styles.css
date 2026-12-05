@@ -7,6 +7,7 @@
  */
 @import "tailwindcss" source(none);
 @source "../src";
+@source inline("status-processing status-deficient status-done");
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -72,6 +73,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
+  --color-gold-deep: var(--gold-deep);
+  --color-ivory: var(--ivory);
   --color-emerald: var(--emerald);
   --color-emerald-deep: var(--emerald-deep);
   --color-warning: var(--warning);
@@ -84,13 +87,13 @@
 :root {
   color-scheme: dark;
   --radius: 1.25rem;
-  --background: oklch(0.15 0.028 168);
+  --background: oklch(0.13 0.03 165);
   --foreground: oklch(0.965 0.014 95);
-  --card: oklch(0.21 0.038 168);
+  --card: oklch(0.19 0.04 165);
   --card-foreground: oklch(0.965 0.014 95);
   --popover: oklch(0.19 0.035 168);
   --popover-foreground: oklch(0.965 0.014 95);
-  --primary: oklch(0.82 0.115 85);
+  --primary: oklch(0.77 0.135 90);
   --primary-foreground: oklch(0.19 0.035 168);
   --secondary: oklch(0.27 0.045 168);
   --secondary-foreground: oklch(0.965 0.014 95);
@@ -102,7 +105,7 @@
   --destructive-foreground: oklch(0.98 0.005 95);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.82 0.115 85);
+  --ring: oklch(0.77 0.135 90);
   --chart-1: oklch(0.82 0.115 85);
   --chart-2: oklch(0.74 0.15 160);
   --chart-3: oklch(0.6 0.1 190);
@@ -117,8 +120,11 @@
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.82 0.115 85);
 
-  --gold: oklch(0.82 0.115 85);
-  --gold-soft: oklch(0.86 0.07 88);
+  /* Matte royal gold: #D4AF37 with #C6A14A as its deeper tone. */
+  --gold: oklch(0.77 0.135 90);
+  --gold-deep: oklch(0.72 0.107 88);
+  --gold-soft: oklch(0.87 0.075 92);
+  --ivory: oklch(0.975 0.014 95);
   --emerald: oklch(0.76 0.15 160);
   --emerald-deep: oklch(0.42 0.1 165);
   --warning: oklch(0.8 0.13 62);
@@ -129,8 +135,10 @@
     radial-gradient(60rem 40rem at 85% -10%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 60%),
     radial-gradient(50rem 36rem at 0% 20%, color-mix(in oklab, var(--emerald-deep) 55%, transparent), transparent 65%),
     radial-gradient(46rem 34rem at 60% 110%, color-mix(in oklab, var(--gold) 12%, transparent), transparent 60%),
-    linear-gradient(160deg, oklch(0.2 0.05 165), oklch(0.13 0.02 175) 55%, oklch(0.1 0.012 200));
-  --gradient-gold: linear-gradient(120deg, oklch(0.88 0.1 92), var(--gold) 45%, oklch(0.62 0.12 150));
+    linear-gradient(170deg, oklch(0.2 0.055 163), oklch(0.13 0.035 166) 50%, oklch(0.09 0.02 170));
+  /* Quiet repeating eight-point star, the classic Islamic geometric motif. */
+  --pattern-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='.085' stroke-width='1'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3Cpath d='M48 0v19.7M48 76.3V96M0 48h19.7M76.3 48H96M0 0l8 8M96 0l-8 8M0 96l8-8M96 96l-8-8'/%3E%3C/g%3E%3C/svg%3E");
+  --gradient-gold: linear-gradient(120deg, oklch(0.89 0.1 95), var(--gold) 50%, var(--gold-deep));
   --gradient-glass: linear-gradient(
     150deg,
     color-mix(in oklab, var(--foreground) 11%, transparent),
@@ -152,7 +160,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    background-image: var(--gradient-page);
+    background-image: var(--pattern-stars), var(--gradient-page);
+    background-size: 96px 96px, auto;
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -161,8 +170,8 @@
 @utility glass-panel {
   background-image: var(--gradient-glass);
   background-color: color-mix(in oklab, var(--card) 55%, transparent);
-  backdrop-filter: blur(28px) saturate(150%);
-  border: 1px solid color-mix(in oklab, var(--gold) 32%, transparent);
+  backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid color-mix(in oklab, var(--gold) 38%, transparent);
   box-shadow: var(--shadow-glass);
 }
 
@@ -320,4 +329,56 @@
   &[aria-invalid="true"] {
     border-color: color-mix(in oklab, var(--destructive) 80%, transparent);
   }
+}
+
+/* Official top bar: solid, with a fine gold rule under it. */
+@utility royal-bar {
+  background-color: color-mix(in oklab, var(--background) 88%, transparent);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 40%, transparent);
+  box-shadow: 0 10px 40px -20px oklch(0 0 0 / 80%);
+}
+
+/* Double gold frame with a clean ivory field, so any logo stays clear. */
+@utility royal-frame {
+  background-color: var(--ivory);
+  border: 3px solid var(--gold);
+  outline: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+  outline-offset: 5px;
+  box-shadow:
+    0 0 0 1px var(--gold-deep) inset,
+    0 24px 60px -24px color-mix(in oklab, var(--gold) 65%, transparent);
+}
+
+@utility gold-rule {
+  height: 1px;
+  background-image: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+@utility status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  border: 1px solid currentColor;
+}
+
+@utility status-processing {
+  color: var(--gold-soft);
+  background-color: color-mix(in oklab, var(--gold) 12%, transparent);
+}
+
+@utility status-deficient {
+  color: var(--warning);
+  background-color: color-mix(in oklab, var(--warning) 14%, transparent);
+}
+
+@utility status-done {
+  color: var(--emerald);
+  background-color: color-mix(in oklab, var(--emerald) 16%, transparent);
+  box-shadow: 0 0 24px -8px color-mix(in oklab, var(--emerald) 80%, transparent);
 }

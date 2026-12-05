@@ -1,9 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { getService, listServices, type ServiceRow } from "./portal.server";
+import { getLogoUrl, getService, listServices, type ServiceRow } from "./portal.server";
 
 /** What a visitor may know about a service; the sheet link never leaves the server. */
-export type PublicService = Pick<ServiceRow, "id" | "kind" | "title" | "description">;
+export type PublicService = Pick<ServiceRow, "id" | "kind" | "title" | "description" | "details">;
 
 function toPublic(service: ServiceRow): PublicService {
   return {
@@ -11,6 +11,7 @@ function toPublic(service: ServiceRow): PublicService {
     kind: service.kind,
     title: service.title,
     description: service.description,
+    details: service.details,
   };
 }
 
@@ -31,3 +32,14 @@ export const getPublicService = createServerFn({ method: "GET" })
     const service = await getService(data.id);
     return service && service.enabled ? toPublic(service) : null;
   });
+
+export type Branding = { logoUrl: string | null };
+
+export const getBranding = createServerFn({ method: "GET" }).handler(async (): Promise<Branding> => {
+  try {
+    return { logoUrl: await getLogoUrl() };
+  } catch (error) {
+    console.error("Branding read failed", error);
+    return { logoUrl: null };
+  }
+});

@@ -21,6 +21,7 @@ import {
   Notice,
   PORTAL_TITLE,
   PortalShell,
+  StatusBadge,
   primaryButton,
   quietButton,
 } from "@/components/portal";
@@ -98,7 +99,7 @@ function LoversPage() {
           onSignOut={() => setSession(null)}
         />
       ) : (
-        <LoginForm title={service.title} onSignedIn={setSession} />
+        <LoginForm title={service.title} details={service.details} onSignedIn={setSession} />
       )}
     </PortalShell>
   );
@@ -106,9 +107,11 @@ function LoversPage() {
 
 function LoginForm({
   title,
+  details,
   onSignedIn,
 }: {
   title: string;
+  details: string;
   onSignedIn: (session: Session) => void;
 }) {
   const [phone, setPhone] = useState("");
@@ -146,6 +149,11 @@ function LoginForm({
       <p className="mt-2 text-center text-sm text-muted-foreground sm:text-base">
         بوابة خاصة بالمنتسبين. يرجى إدخال رقم الهاتف والرمز السري للتحقق.
       </p>
+      {details ? (
+        <p className="glass-tile mt-5 rounded-2xl p-4 text-sm leading-loose break-words whitespace-pre-line hover:translate-y-0">
+          {details}
+        </p>
+      ) : null}
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         <Field label="رقم الهاتف" htmlFor="member-phone">
           <div className="search-field flex items-center gap-3 rounded-2xl px-4">
@@ -285,10 +293,10 @@ function MemberPanel({
           </p>
         ) : (
           <div className="mt-5 overflow-x-auto rounded-2xl border border-border">
-            <table className="w-full min-w-[46rem] text-right text-sm">
+            <table className="w-full min-w-[56rem] text-right text-sm">
               <thead className="bg-gold/10 text-gold-soft">
                 <tr>
-                  {["ت", "الاسم الثلاثي واللقب", "رقم الهاتف", "اسم الأم الثلاثي", "عنوان السكن", "التحصيل الدراسي", "الحالة الزوجية", "ملاحظات"].map(
+                  {["ت", "الاسم الثلاثي واللقب", "حالة الاستمارة", "رقم الهاتف", "اسم الأم الثلاثي", "عنوان السكن", "التحصيل الدراسي", "الحالة الزوجية", "ملاحظات"].map(
                     (title) => (
                       <th key={title} scope="col" className="px-3 py-3 font-bold whitespace-nowrap">
                         {title}
@@ -302,6 +310,14 @@ function MemberPanel({
                   <tr key={`${i}-${person.phone}`} className="border-t border-border">
                     <td className="px-3 py-3 font-bold text-gold">{i + 1}</td>
                     <td className="px-3 py-3 font-semibold">{person.name}</td>
+                    <td className="px-3 py-3">
+                      <StatusBadge status={person.status} />
+                      {person.statusNote ? (
+                        <p className="mt-2 min-w-40 text-xs leading-relaxed font-semibold text-warning">
+                          المطلوب: {person.statusNote}
+                        </p>
+                      ) : null}
+                    </td>
                     <td dir="ltr" className="px-3 py-3 text-right tracking-wider whitespace-nowrap">
                       {person.phone}
                     </td>

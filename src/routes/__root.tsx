@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { brandingQuery } from "../lib/services.queries";
 
 function NotFoundComponent() {
   return (
@@ -74,6 +75,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The logo is part of every page, so it is ready before the first paint.
+  loader: ({ context }) => context.queryClient.ensureQueryData(brandingQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -82,9 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "حركة العصائب - مجموعة المركز" },
-      { name: "description", content: "بوابة الاستعلام الإلكتروني وتدقيق البيانات: استعلم برقم هاتفك عن حالة بياناتك والنقوصات." },
+      { name: "description", content: "البوابة الإلكترونية الرسمية: الخدمات الإلكترونية، الاستعلام عن المعاملات ومتابعة حالة الاستمارات." },
       { property: "og:title", content: "حركة العصائب - مجموعة المركز" },
-      { property: "og:description", content: "بوابة الاستعلام الإلكتروني وتدقيق البيانات: استعلم برقم هاتفك عن حالة بياناتك والنقوصات." },
+      { property: "og:description", content: "البوابة الإلكترونية الرسمية: الخدمات الإلكترونية، الاستعلام عن المعاملات ومتابعة حالة الاستمارات." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -99,7 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

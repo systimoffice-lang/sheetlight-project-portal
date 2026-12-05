@@ -49,7 +49,34 @@ export type Individual = {
   education: string;
   marital: string;
   notes: string;
+  status: ReviewStatus;
+  /** What the management asked to fix; only set while the status is "deficient". */
+  statusNote: string;
 };
+
+/** Every submitted form starts as "processing" until the management reviews it. */
+export const REVIEW_STATUSES = ["processing", "deficient", "done"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+export type Review = { status: ReviewStatus; note: string };
+
+export const STATUS_LABELS: Record<ReviewStatus, string> = {
+  processing: "قيد المعالجة",
+  deficient: "يوجد نقص / ملاحظة",
+  done: "تمت المعالجة",
+};
+
+/** A submitted form is recognised by its phone and name, whatever its place in the sheet. */
+export function reviewKey(phone: string, name: string): string {
+  return `${normalizePhone(phone)}|${clean(name)}`;
+}
+
+export function reviewOf(reviews: ReadonlyMap<string, Review>, phone: string, name: string): Review {
+  const review = reviews.get(reviewKey(phone, name));
+  if (!review) return { status: "processing", note: "" };
+  return { status: review.status, note: review.status === "deficient" ? review.note : "" };
+}
+
+export type Submission = Individual & { owner: string };
 
 function clean(value: string | undefined): string {
   return (value ?? "").replace(/\s+/g, " ").trim();
@@ -110,24 +137,47 @@ function individualColumns(rows: string[][]) {
 }
 
 /** Only the rows whose "المعرف" is this member's name, numbered from 1 for this member. */
-export function listIndividuals(rows: string[][], memberName: string): Individual[] {
-  const cols = individualColumns(rows);
+export function listIndividuals(
+  rows: string[][],
+  memberName: string,
+  reviews: ReadonlyMap<string, Review> = new Map(),
+): Individual[] {
   const owner = clean(memberName);
   if (!owner) return [];
+  return listSubmissions(rows, reviews)
+    .filter((row) => row.owner === owner)
+    .map((row, i) => {
+      const person: Individual & { owner?: string } = { ...row, serial: i + 1 };
+      delete person.owner;
+      return person;
+    });
+}
+
+/** Every submitted form in the sheet with its member ("المعرف") and status, for the management. */
+export function listSubmissions(
+  rows: string[][],
+  reviews: ReadonlyMap<string, Review> = new Map(),
+): Submission[] {
+  const cols = individualColumns(rows);
   return rows
     .slice(cols.first)
-    .filter((row) => clean(row[cols.owner]) === owner)
+    .filter((row) => clean(row[cols.owner]) !== "")
     .map((row, i) => {
       const phone = normalizePhone(row[cols.phone] ?? "");
+      const name = clean(row[cols.name]);
+      const review = reviewOf(reviews, phone, name);
       return {
         serial: i + 1,
-        name: clean(row[cols.name]),
+        name,
         phone: phone ? `0${phone}` : "",
         motherName: clean(row[cols.motherName]),
         address: clean(row[cols.address]),
         education: clean(row[cols.education]),
         marital: clean(row[cols.marital]),
         notes: clean(row[cols.notes]),
+        status: review.status,
+        statusNote: review.note,
+        owner: clean(row[cols.owner]),
       };
     });
 }

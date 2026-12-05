@@ -1,8 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileSearch, HeartHandshake, Inbox } from "lucide-react";
+import { ArrowLeft, FileSearch, HeartHandshake, Inbox, LayoutGrid } from "lucide-react";
 
-import { Notice, PORTAL_SUBTITLE, PORTAL_TITLE, PortalShell } from "@/components/portal";
+import {
+  Notice,
+  PORTAL_SUBTITLE,
+  PORTAL_TITLE,
+  PortalLogo,
+  PortalName,
+  PortalShell,
+  primaryButton,
+  quietButton,
+} from "@/components/portal";
 import type { PublicService } from "@/lib/services.functions";
 import { servicesQuery } from "@/lib/services.queries";
 
@@ -40,19 +49,37 @@ function Index() {
   return (
     <PortalShell home>
       <section
-        className="glass-panel fade-up rounded-3xl p-6 text-center sm:p-9"
+        className="glass-panel fade-up flex flex-col items-center rounded-[2rem] px-5 py-10 text-center sm:px-10 sm:py-14"
         style={{ animationDelay: "100ms" }}
       >
-        <h2 className="text-xl font-extrabold sm:text-3xl">
+        <PortalLogo size="hero" />
+        <p className="text-gold-gradient mt-9 font-display text-2xl leading-relaxed font-extrabold sm:text-4xl">
+          <PortalName />
+        </p>
+        <p className="mt-2 text-sm font-bold tracking-wide text-gold-soft sm:text-lg">
+          {PORTAL_SUBTITLE}
+        </p>
+        <span className="gold-rule mt-6 w-48" />
+        <h2 className="mt-6 text-lg font-extrabold sm:text-2xl">
           مرحباً بكم في البوابة الإلكترونية الرسمية
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-loose text-muted-foreground sm:text-base">
           نضع بين أيديكم خدماتنا الإلكترونية لمتابعة معاملاتكم وطلباتكم بسهولة وخصوصية تامة. اختر
           الخدمة المطلوبة من القائمة أدناه.
         </p>
+        <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Link to="/" hash="services" className={`${primaryButton} sm:min-w-52`}>
+            <LayoutGrid className="size-5" aria-hidden="true" />
+            الخدمات الإلكترونية
+          </Link>
+          <Link to="/lovers" className={`${quietButton} border-gold/60 text-base sm:min-w-52`}>
+            <HeartHandshake className="size-5 text-gold" aria-hidden="true" />
+            استمارة المحبين
+          </Link>
+        </div>
       </section>
 
-      <section className="mt-9" aria-labelledby="services-title">
+      <section id="services" className="mt-10 scroll-mt-32" aria-labelledby="services-title">
         <div className="fade-up flex items-center gap-4" style={{ animationDelay: "160ms" }}>
           <span className="h-px flex-1 bg-gold/30" />
           <h2 id="services-title" className="text-gold-gradient text-lg font-extrabold sm:text-2xl">

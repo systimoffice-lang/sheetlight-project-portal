@@ -14,11 +14,31 @@ export type Database = {
   }
   public: {
     Tables: {
+      portal_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           builtin: boolean
           created_at: string
           description: string
+          details: string
           enabled: boolean
           id: string
           kind: string
@@ -31,6 +51,7 @@ export type Database = {
           builtin?: boolean
           created_at?: string
           description?: string
+          details?: string
           enabled?: boolean
           id?: string
           kind: string
@@ -42,12 +63,35 @@ export type Database = {
           builtin?: boolean
           created_at?: string
           description?: string
+          details?: string
           enabled?: boolean
           id?: string
           kind?: string
           sheet_url?: string
           sort_order?: number
           title?: string
+        }
+        Relationships: []
+      }
+      submission_reviews: {
+        Row: {
+          individual_key: string
+          note: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          individual_key: string
+          note?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          individual_key?: string
+          note?: string
+          status?: string
+          updated_at?: string
         }
         Relationships: []
       }
