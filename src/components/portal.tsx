@@ -12,7 +12,7 @@ export const PORTAL_SUBTITLE = "البوابة الإلكترونية الرسم
 export const PORTAL_NOTE = "جميع البيانات والمعلومات تحت الحمايه المطلقه من قبل مجموعه المركز";
 
 /**
- * The portal name. Pressing the word «العصائب» three times in a row opens the admin sign-in;
+ * The portal name. Pressing the portal name three times in a row opens the admin sign-in;
  * there is no visible link to it anywhere.
  */
 export function PortalName() {
@@ -32,7 +32,7 @@ export function PortalName() {
     <>
       حركة{" "}
       <span onClick={onPress} className="touch-manipulation select-none">
-        العصائب
+        الصادقون
       </span>{" "}
       - مجموعة المركز
     </>
