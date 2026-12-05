@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { adminDeletePortalContent, adminPortalContent, adminSavePortalContent } from "@/lib/portal-content.functions";
-import { Field, Notice, primaryButton, quietButton } from "@/components/portal";
+import { Field, primaryButton, quietButton } from "@/components/portal";
 
 type Kind = "ticker" | "news" | "section";
 type Draft = {
@@ -67,7 +67,7 @@ export function PortalContentAdmin({ password }: { password: string }) {
       id: row.id, message: row.message ?? "", enabled: row.enabled ?? true,
       title: row.title ?? "", summary: row.summary ?? "", body: row.body ?? "",
       image_url: row.image_url ?? "", published: row.published ?? false,
-      send_to_ticker: false, description: row.description ?? "", slug: row.slug ?? "",
+      send_to_ticker: row.send_to_ticker ?? false, description: row.description ?? "", slug: row.slug ?? "",
     });
     document.getElementById("portal-content-editor")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -109,7 +109,7 @@ export function PortalContentAdmin({ password }: { password: string }) {
           {draft.id ? <button type="button" className={quietButton} onClick={() => setDraft(emptyDraft())}>إلغاء التعديل</button> : null}
         </div>
       </form>
-      {problem ? <div className="mt-4"><Notice icon={() => null}>{problem}</Notice></div> : null}
+      {problem ? <p role="alert" className="mt-4 rounded-xl border border-warning/40 p-3 text-sm text-warning">{problem}</p> : null}
       {query.isPending ? <p className="mt-4 text-sm text-muted-foreground">جارٍ تحميل المحتوى...</p> : !data ? <p className="mt-4 text-sm text-muted-foreground">تعذر تحميل المحتوى.</p> : (
         <div className="mt-6 flex flex-col gap-5">
           <div><h4 className="font-bold text-gold">التنويهات</h4>{data.ticker.map((row: any) => <div key={row.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/15 p-3"><span className="text-sm">{row.message}</span><div className="flex gap-2"><button type="button" className={quietButton} onClick={() => edit("ticker", row)}>تعديل</button><button type="button" className={quietButton} onClick={() => erase("ticker", row.id)}>حذف</button></div></div>)}</div>
