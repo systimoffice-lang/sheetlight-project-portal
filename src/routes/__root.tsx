@@ -84,9 +84,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "حركة العصائب - مجموعة المركز" },
+      { title: "حركة الصادقون - مجموعة المركز" },
       { name: "description", content: "البوابة الإلكترونية الرسمية: الخدمات الإلكترونية، الاستعلام عن المعاملات ومتابعة حالة الاستمارات." },
-      { property: "og:title", content: "حركة العصائب - مجموعة المركز" },
+      { property: "og:title", content: "حركة الصادقون - مجموعة المركز" },
       { property: "og:description", content: "البوابة الإلكترونية الرسمية: الخدمات الإلكترونية، الاستعلام عن المعاملات ومتابعة حالة الاستمارات." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
