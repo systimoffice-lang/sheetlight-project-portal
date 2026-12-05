@@ -99,7 +99,7 @@ export const adminSavePortalContent = createServerFn({ method: "POST" })
     const query = item.id ? db.from(table).update(values).eq("id", item.id) : db.from(table).insert(values);
     const { error } = await query;
     if (error) { console.error("Portal content save failed", error); return { status: "failed" as const }; }
-    if (item.kind === "news" && item.send_to_ticker) {
+    if (item.kind === "news" && item.send_to_ticker && !item.id) {
       const { error: tickerError } = await db.from("portal_ticker_items").insert({ message: item.title, enabled: true });
       if (tickerError) console.error("News ticker publish failed", tickerError);
     }
