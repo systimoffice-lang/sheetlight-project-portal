@@ -13,6 +13,7 @@ import {
   quietButton,
 } from "@/components/portal";
 import type { PublicService } from "@/lib/services.functions";
+import { PortalContentDisplay } from "@/components/portal-content";
 import { servicesQuery } from "@/lib/services.queries";
 
 const DESCRIPTION =
@@ -48,6 +49,7 @@ function Index() {
 
   return (
     <PortalShell home>
+      <PortalContentDisplay />
       <section
         className="glass-panel fade-up flex flex-col items-center rounded-[2rem] px-5 py-10 text-center sm:px-10 sm:py-14"
         style={{ animationDelay: "100ms" }}
