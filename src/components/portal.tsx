@@ -7,7 +7,7 @@ import type { ReviewStatus } from "@/lib/lovers";
 import { STATUS_LABELS } from "@/lib/lovers";
 import { brandingQuery } from "@/lib/services.queries";
 
-export const PORTAL_TITLE = "حركة العصائب - مجموعة المركز";
+export const PORTAL_TITLE = "حركة الصادقون - مجموعة المركز";
 export const PORTAL_SUBTITLE = "البوابة الإلكترونية الرسمية";
 export const PORTAL_NOTE = "جميع البيانات والمعلومات تحت الحمايه المطلقه من قبل مجموعه المركز";
 
