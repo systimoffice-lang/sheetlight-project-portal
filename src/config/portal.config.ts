@@ -20,8 +20,8 @@ export const PORTAL_CONFIG = {
     ivory: "#fffdf5",
   },
   supabase: {
-    url: "https://YOUR_PROJECT_REF.supabase.co",
-    anonKey: "YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY",
+    url: "https://zahnylphtewnbxtzbcwe.supabase.co",
+    anonKey: "sb_publishable_3DYyJoKdDnwG6rmlUnee0A_QVKmuEyq",
   },
   google: {
     membersSheetUrl: "",
